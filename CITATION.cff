@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Cite the software revision you used. For the January 2022 JACOB–HERAT research code, use CITATION.bib."
+type: software
+title: "PZ Risk"
+authors:
+  - family-names: Rahimi
+    given-names: Mohammad Mahdi
+repository-code: "https://github.com/mahi97/pz_risk"
+license: MIT
+references:
+  - type: software
+    title: "PZ Risk: JACOB–HERAT research code"
+    authors:
+      - family-names: Rahimi
+        given-names: Mohammad Mahdi
+    repository-code: "https://github.com/mahi97/pz_risk"
+    url: "https://github.com/mahi97/pz_risk/tree/37d380aed4b398606580d9d44b8531c3ae94dbbf"
+    commit: 37d380aed4b398606580d9d44b8531c3ae94dbbf
+    year: 2022

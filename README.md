@@ -2,13 +2,16 @@
 
 A [PettingZoo](https://pettingzoo.farama.org/) multi-agent reinforcement learning environment for the classic board game **Risk**. PZ Risk models a fully competitive, turn-based strategy game on a graph-based world map, supporting 2–6 agents.
 
-> 📄 Associated paper: [NIPS 2022 — included in this repository as `NIPS2022.pdf`](./NIPS2022.pdf)
+> **JACOB–HERAT** · [Benchmark guide](docs/jacob-herat.md) · [2022 research code](https://github.com/mahi97/pz_risk/tree/37d380aed4b398606580d9d44b8531c3ae94dbbf) · [GitHub citation](CITATION.bib)
+>
+> [Scalable and Generalizable Graph Representation for Reinforcement Learning](./NIPS2022.pdf), by Mohammad Mahdi Rahimi and Jaekyun Moon, is an unpublished manuscript. The PDF uses a conference template.
 
 ---
 
 ## Table of Contents
 
 - [Overview](#overview)
+- [JACOB–HERAT](#jacob-herat)
 - [Installation](#installation)
 - [Environments](#environments)
 - [Game Mechanics](#game-mechanics)
@@ -25,6 +28,7 @@ A [PettingZoo](https://pettingzoo.farama.org/) multi-agent reinforcement learnin
   - [Training with PPO](#training-with-ppo)
 - [Project Structure](#project-structure)
 - [Citation](#citation)
+- [License](#license)
 
 ---
 
@@ -35,11 +39,26 @@ PZ Risk implements the board game Risk as a multi-agent environment following th
 Key features:
 - **Multi-agent**: 2, 4, or 6 competitive agents
 - **Graph-based board**: built with [NetworkX](https://networkx.org/)
-- **PettingZoo & Gym compatible**: register and `gym.make(...)` supported
+- **PettingZoo AEC**: create registered games with `pz_risk.make(...)`
 - **Multiple maps**: classic world map and smaller test configurations
 - **Built-in agents**: Random, Greedy, Value-based, and Model-based
 - **Observation wrappers**: vector and graph-based observations
 - **Reward wrappers**: sparse and dense reward shaping
+
+---
+
+## JACOB-HERAT
+
+From a checkout with [uv](https://docs.astral.sh/uv/), export a seeded starting position or run a CPU forward pass.
+
+```bash
+uv run --no-project --with "networkx>=3.2" python -m pz_risk.research.maps --territories 8 --players 3 --seed 17
+uv run --frozen python -m pz_risk.research
+```
+
+The first command only needs NetworkX. The second uses the project environment and checks the single-layer, 86,043-parameter model with **random weights**. No verified trained HERAT checkpoint is included.
+
+The [benchmark guide](docs/jacob-herat.md) explains how to use the model with another engine, where the historical implementation lives, and how its rules and scoring differ from the current environment.
 
 ---
 
@@ -89,12 +108,12 @@ Activate the environment with `source .venv/bin/activate`, or prefix commands wi
 
 ## Environments
 
-PZ Risk registers the following Gym environments:
+PZ Risk registers the following PettingZoo environments:
 
 | Environment ID | Players | Board |
 |---|---|---|
 | `Risk-Normal-2-v0` | 2 | World map |
-| `Risk-Normal-4-v0` | 4 | World map |
+| `Risk-Normal-4-v0` | 4 | World map · [uneven initial split](docs/jacob-herat.md#use-the-current-pz-risk-environment) |
 | `Risk-Normal-6-v0` | 6 | World map |
 
 ```python
@@ -282,6 +301,7 @@ pz_risk/
 │   ├── 4node.json
 │   ├── 6node.json
 │   └── 8node.json
+├── research/           # Seeded map export, JACOB encoder and HERAT model
 ├── training/           # PPO and DVN training infrastructure
 ├── wrappers/           # Observation and reward wrappers
 ├── risk_env.py         # Main RiskEnv (AECEnv) implementation
@@ -297,15 +317,21 @@ pz_risk/
 
 ## Citation
 
-If you use PZ Risk in your research, please cite:
+For the original JACOB–HERAT implementation, please cite the [January 2022 GitHub snapshot](https://github.com/mahi97/pz_risk/tree/37d380aed4b398606580d9d44b8531c3ae94dbbf). [Download BibTeX](CITATION.bib).
 
 ```bibtex
-@inproceedings{pzrisk2022,
-  title     = {PZ Risk: A Multi-Agent Reinforcement Learning Environment for the Game of Risk},
-  booktitle = {NeurIPS 2022},
-  year      = {2022}
+@misc{rahimi2022pzrisk,
+  author       = {Rahimi, Mohammad Mahdi},
+  title        = {{PZ Risk}: {JACOB}--{HERAT} research code},
+  year         = {2022},
+  howpublished = {GitHub repository},
+  note         = {Research snapshot, 11 January 2022, commit 37d380a},
+  url          = {https://github.com/mahi97/pz_risk/tree/37d380aed4b398606580d9d44b8531c3ae94dbbf}
 }
 ```
 
-> See [`NIPS2022.pdf`](./NIPS2022.pdf) in this repository for the full paper.
+If you use this port or the current environment, cite [PZ Risk](CITATION.cff) and record the exact commit you ran with `git rev-parse HEAD`. Credit Mohammad Mahdi Rahimi and Jaekyun Moon when discussing the [unpublished manuscript](./NIPS2022.pdf).
 
+## License
+
+The original PZ Risk source code and accompanying software documentation in this revision are available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for adapted components and their terms. The software license excludes the manuscript, map assets and trademarks. It makes no separate grant for files on other branches.

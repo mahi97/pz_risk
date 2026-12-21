@@ -7,7 +7,8 @@ name = "pz-risk"
 version = "0.2.0"
 description = "PettingZoo multi-agent environment for the board game Risk"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.10"
 authors = [
     { name = "Mohammad Mahdi Rahimi" },
@@ -85,6 +86,9 @@ include = [
     "/pz_risk",
     "/tests",
     "/README.md",
+    "/CITATION.cff",
+    "/CITATION.bib",
+    "/docs/jacob-herat.md",
     "/install.sh",
     "/pyproject.toml",
 ]
