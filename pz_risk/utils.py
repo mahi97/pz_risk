@@ -1,11 +1,8 @@
-# https://github.com/rmcarthur/gym-risk/blob/master/gym_risk/attack_utils.py
-
 from collections.abc import Iterable
 from copy import deepcopy
 
 import networkx as nx
 import numpy as np
-from loguru import logger
 
 rng = np.random.default_rng()
 sided_die = 6
@@ -13,16 +10,14 @@ attack_max = 3
 defend_max = 2
 
 
-def single_roll(attack: int, defend: int) -> (int, int):
-    attack_roll = np.sort(rng.integers(1, sided_die + 1, min(attack_max, attack)))[::-1]
-    defend_roll = np.sort(rng.integers(1, sided_die + 1, min(defend_max, defend)))[::-1]
-    # logger.debug(f"Attack roll: {attack_roll}")
-    # logger.debug(f"defend roll: {defend_roll}")
-    max_loss = min(len(attack_roll), len(defend_roll))
-    attack_wins = np.sum([i > j for i, j in zip(attack_roll, defend_roll)])
-    attack_loss = max_loss - attack_wins
-    defend_loss = attack_wins
-    return attack_loss, defend_loss
+def single_roll(attack: int, defend: int, *, generator: np.random.Generator | None = None) -> tuple[int, int]:
+    """Return losses for one round. Pair highest dice first and give ties to the defender."""
+    a, d = min(attack, attack_max), min(defend, defend_max)
+    stream = rng if generator is None else generator
+    dice = stream.integers(1, sided_die + 1, size=a + d)
+    pairs = zip(sorted(dice[:a], reverse=True), sorted(dice[a:], reverse=True))
+    lost = sum(int(left <= right) for left, right in pairs)
+    return lost, min(a, d) - lost
 
 
 def to_one_hot(num, maximum):

@@ -36,11 +36,23 @@ from pz_risk.utils import flatten, get_feat_adj_from_board, single_roll, to_one_
 
 
 def test_single_roll_losses_non_negative():
-    rng = np.random.default_rng(0)
     for attack, defend in [(1, 1), (2, 1), (3, 2), (8, 5)]:
         a_loss, d_loss = single_roll(attack, defend)
         assert a_loss >= 0 and d_loss >= 0
-        assert a_loss + d_loss <= min(3, attack, 2, defend) + 3
+        assert a_loss + d_loss == min(attack, 2, defend)
+
+
+@pytest.mark.parametrize("attack, defend, rolls, losses", [
+    (1, 1, [4, 4], (1, 0)),           # Defender wins ties.
+    (2, 1, [1, 6, 5], (0, 1)),        # Only the highest pair counts.
+    (8, 5, [1, 5, 6, 5, 4], (0, 2)),  # Both sides use their dice limits.
+    (3, 2, [4, 6, 1, 4, 5], (1, 1)),
+])
+def test_single_roll_comparisons(attack, defend, rolls, losses):
+    with patch("pz_risk.utils.rng") as dice:
+        dice.integers.return_value = np.array(rolls)
+        assert single_roll(attack, defend) == losses
+        dice.integers.assert_called_once_with(1, 7, size=len(rolls))
 
 
 def test_to_one_hot_and_flatten():
