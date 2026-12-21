@@ -19,6 +19,7 @@ class Board:
     def __init__(self, graph: nx.Graph, info, pos=None):
         self.g = graph
         self.pos = pos
+        self.dice_rng = None  # Unseeded boards use the default dice stream.
         self.players = []
         self.cards = []
         self.last_attack = (None, None)
@@ -163,15 +164,21 @@ class Board:
                 ee.append((e[1], e[0]))
         return ee
 
-    def reset(self, n_agent):
+    def reset(self, n_agent, *, allow_remainder=False):
         n_cells = self.g.number_of_nodes()
         n_cell_per_agent = n_cells // n_agent
         n_unit_per_agent = self.info['num_of_unit']
-        assert n_cell_per_agent * n_agent == n_cells
+        uneven = n_cells % n_agent != 0
+        assert not uneven or (allow_remainder and n_cell_per_agent >= 2)
 
         remaining_cells = [i for i in self.g.nodes()]
         for i in range(n_agent):
-            cells = random.sample(remaining_cells, n_cell_per_agent)
+            # For uneven maps follow the archived allocator. The last seat gets
+            # the remainder with one additional starting unit per extra territory.
+            if uneven and i == n_agent - 1:
+                cells = remaining_cells
+            else:
+                cells = random.sample(remaining_cells, n_cell_per_agent)
             remaining_cells = [c for c in remaining_cells if c not in cells]
             nx.set_node_attributes(self.g, {c: int(1) for c in cells}, 'units')
             nx.set_node_attributes(self.g, {c: i for c in cells}, 'player')
@@ -184,6 +191,7 @@ class Board:
                 left_unit -= x
                 nx.set_node_attributes(self.g, {cell: int(x + 1)}, 'units')
         self.state = GameState.Reinforce
+        self.last_attack = (None, None)
 
         # Initial Cards
         self.cards = [Card(i, CardType(np.random.randint(len(CardType) - 1))) for i in self.g.nodes()]
@@ -255,7 +263,7 @@ class Board:
                     src_loss = min(src_unit, src_unit - left)
                     trg_loss = min(trg_unit, trg_unit + left)
                 else:
-                    src_loss, trg_loss = single_roll(src_unit - 1, trg_unit)
+                    src_loss, trg_loss = single_roll(src_unit - 1, trg_unit, generator=self.dice_rng)
                 nx.set_node_attributes(self.g, {src: int(src_unit - src_loss)}, 'units')
                 nx.set_node_attributes(self.g, {trg: int(trg_unit - trg_loss)}, 'units')
 

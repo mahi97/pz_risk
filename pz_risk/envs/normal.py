@@ -20,6 +20,9 @@ class NormalEnv2(Normal):
 
 
 class NormalEnv4(Normal):
+    # The world map has 42 territories, leaving two after the equal split.
+    allow_remainder = True
+
     def __init__(self):
         super().__init__(n_agent=4)
 

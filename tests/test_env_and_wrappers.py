@@ -36,6 +36,48 @@ def test_named_environments_registered():
         make("Risk-Does-Not-Exist")
 
 
+def test_four_player_world_uses_archived_remainder_rule():
+    env = make("Risk-Normal-4-v0")
+    env.reset(seed=17)
+    board = env.board
+    assert [len(board.player_nodes(i)) for i in env.agents] == [10, 10, 10, 12]
+    assert [board.player_units(i) for i in env.agents] == [20, 20, 20, 22]
+    assert all(board.g.nodes[t]["units"] >= 1 for t in board.g)
+    env.close()
+
+
+def test_games_have_independent_boards():
+    first = make("Risk-Normal-2-v0")
+    second = make("Risk-Normal-2-v0")
+    first.reset(seed=17)
+    second.reset(seed=17)
+    node = first.board.player_nodes(0)[0]
+    first.step(node)
+    assert first.board.g.nodes[node]["units"] == second.board.g.nodes[node]["units"] + 1
+    assert second.board.players[0].placement == 3
+    first.close()
+    second.close()
+
+
+def test_reset_replays_combat(raw_env):
+    def play(seed):
+        raw_env.reset(seed=seed)
+        board = raw_env.board
+        src, dst = next((a, b) for a, b in board.g.edges if board.g.nodes[a]["player"] != board.g.nodes[b]["player"])
+        if board.g.nodes[src]["player"] != 0:
+            src, dst = dst, src
+        board.state = GameState.Attack
+        board.g.nodes[src]["units"] = board.g.nodes[dst]["units"] = 50
+        sequence = []
+        for _ in range(12):
+            raw_env.step((0, (src, dst)))
+            sequence.append((board.g.nodes[src]["units"], board.g.nodes[dst]["units"]))
+        return sequence
+
+    assert play(17) == play(17)
+    assert play(17) != play(18)
+
+
 def test_normal_custom_board():
     env = Normal(n_agent=2, board_name="4node")
     env.reset(seed=1)

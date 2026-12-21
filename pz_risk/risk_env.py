@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 from matplotlib import pyplot as plt
 from gymnasium.spaces import Discrete, MultiDiscrete
 from loguru import logger
@@ -48,6 +50,7 @@ class RiskEnv(AECEnv):
     At least human mode should be supported.
     The "name" metadata allows the environment to be pretty printed.
     """
+    allow_remainder = False
     metadata = {
         "render_modes": ["human", "rgb_array"],
         "render.modes": ["human", "rgb_array"],
@@ -68,7 +71,8 @@ class RiskEnv(AECEnv):
         """
         super().__init__()
         self.render_mode = render_mode
-        self.board = BOARDS[board_name]
+        # The registry contains templates. Parallel matches must not share a mutable board.
+        self.board = deepcopy(BOARDS[board_name])
         self.n_nodes = self.board.g.number_of_nodes()
         self.n_edges = self.board.g.number_of_edges()
         self.n_grps = self.board.n_grps
@@ -217,6 +221,7 @@ class RiskEnv(AECEnv):
 
             random.seed(seed)
             np.random.seed(seed)
+            self.board.dice_rng = np.random.default_rng(seed)
         del options
         self.agents = self.possible_agents[:]
         self.rewards = {agent: 0 for agent in self.agents}
@@ -224,7 +229,7 @@ class RiskEnv(AECEnv):
         self.terminations = {agent: False for agent in self.agents}
         self.truncations = {agent: False for agent in self.agents}
         self.infos = {agent: {'nodes': self.n_nodes, 'agents': self.n_agents} for agent in self.agents}
-        self.board.reset(len(self.agents))
+        self.board.reset(len(self.agents), allow_remainder=self.allow_remainder)
         self.num_turns = 0
         self.num_moves = 1
         '''
